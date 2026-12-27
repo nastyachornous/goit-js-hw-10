@@ -5,14 +5,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Дозволи для офіційного деплою Pages через OIDC (без пушу в гілку gh-pages
-# і без ручного вмикання "Read and write permissions")
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Один деплой за раз; зайві проміжні — скасовуються
 concurrency:
   group: pages
   cancel-in-progress: true
@@ -23,6 +20,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -47,11 +47,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-  steps:
-    - name: Checkout
-      uses: actions/checkout@v4
-
-    - name: Setup Pages
-      uses: actions/configure-pages@v5
-
-    - name: Setup Node
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
